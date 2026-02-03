@@ -1,7 +1,6 @@
 import bcrypt
 import jwt
 import datetime
-from django.conf import settings
 
 SECRET_KEY = "AlekseyKaverzin"
 

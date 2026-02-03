@@ -109,6 +109,5 @@ def delete_user(user_id):
 def get_all_users():
     return MOCK_USERS
 
-
 def get_users_by_role(role):
     return [user for user in MOCK_USERS if user['role'] == role]

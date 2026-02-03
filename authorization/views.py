@@ -1,12 +1,6 @@
 from django.shortcuts import render, redirect
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import AllowAny, IsAuthenticated
-from rest_framework.response import Response
-from rest_framework import status
-import datetime
-from django.db import connection
 from authorization.mock import *
 from authorization.utils import *
 
@@ -75,7 +69,6 @@ def account(request):
         return redirect('/authorization/')
 
     return render(request, 'account.html', {'user': user_data})
-
 
 def logout(request):
     request.session.flush()
