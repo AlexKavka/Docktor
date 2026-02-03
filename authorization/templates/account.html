@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой аккаунт</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .account-container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+        .input-field {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            background: #f9f9f9;
+            color: #333;
+        }
+        .readonly-field {
+            background: #f5f5f5;
+            color: #666;
+            cursor: not-allowed;
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-logout {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn-back {
+            background: #f5f5f5;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+        .field {
+            padding: 10px 0;
+            color: #333;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="account-container">
+        <h1>Аккаунт</h1>
+
+        <div class="form-group">
+            <label>Email:</label>
+            <div class="field">{{ user.email|default:"Не указан" }}</div>
+        </div>
+
+        <div class="form-group">
+            <label>Имя:</label>
+            <div class="field">{{ user.name|default:"Не указано" }}</div>
+        </div>
+
+        <div class="form-group">
+            <label>Роль:</label>
+            <div class="field">{{ user.role|default:"Не указана" }}</div>
+        </div>
+
+        <div class="form-group">
+            <label>Ресурсы:</label>
+            <div class="resources">
+                {% if user.resources %}
+                    {% for resource in user.resources %}
+                        <span class="resource">{{ resource }}</span>
+                    {% endfor %}
+                {% else %}
+                    <span style="color: #666;">Нет доступных ресурсов</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>ID пользователя:</label>
+             <div class="field">{{ user.id }}</div>
+        </div>
+
+        <form action="/authorization/logout/" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-logout">Выйти</button>
+        </form>
+
+        <a href="/authorization/">
+            <button type="button" class="btn btn-back">← Назад</button>
+        </a>
+    </div>
+</body>
+</html>
