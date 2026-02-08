@@ -134,27 +134,28 @@ def register(request):
                 'error': 'Пользователь с таким email уже существует'
             })
 
+        print(user)
         request.session['user_data'] = {
             'user': {
-                'id': user['id'],
-                'email': user['email']
+                'id': user[0][0],
+                'email': user[0][1]
             },
             'patient_profile': {
-                'first_name': user['first_name'],
-                'second_name': user['second_name'],
-                'middle_name': user['middle_name'],
-                'birth_date': user['birth_date'],
-                'gender': user['gender'],
-                'phone': user['phone'],
-                'address': user['address']
+                'first_name': user[0][4],
+                'last_name': user[0][5],
+                'middle_name': '',
+                'birth_date': '',
+                'gender': '',
+                'phone': '',
+                'address': ''
             },
             'patient_health': {
-                'blood_type': user['blood_type'],
-                'height': user['height'],
-                'weight': user['weight'],
-                'medication_details': user['medication_details'],
-                'smoking_status': user['smoking_status'],
-                'alcohol': user['alcohol_use']
+                'blood_type': '',
+                'height': '',
+                'weight': '',
+                'medication_details': '',
+                'smoking_status': '',
+                'alcohol_use': ''
             }
         }
 
@@ -164,7 +165,6 @@ def register(request):
 
 
 def zapis(request):
-    """Страница записи к врачу - показывает всех врачей и их расписание"""
     user_data = request.session.get('user_data')
     if not user_data:
         return redirect('/authorization/')
@@ -172,7 +172,6 @@ def zapis(request):
     conn = sqlite3.connect('data.db')
     cursor = conn.cursor()
 
-    # Получаем всех активных врачей
     cursor.execute("""
         SELECT id, first_name, last_name, specialization, room, phone, email
         FROM doctors 
@@ -193,11 +192,9 @@ def zapis(request):
             'full_name': f"{row[1]} {row[2]}"
         })
 
-    # Получаем расписание на ближайшие 7 дней
     today = datetime.now().date()
     week_dates = [(today + timedelta(days=i)).strftime('%Y-%m-%d') for i in range(7)]
 
-    # Для каждого врача получаем расписание на неделю
     for doctor in doctors:
         doctor['schedule'] = {}
 
@@ -212,10 +209,9 @@ def zapis(request):
             if schedule_data:
                 slots_json, start_time, end_time, slot_duration = schedule_data
 
-                # Парсим JSON со слотами
                 try:
                     slots = json.loads(slots_json)
-                    # Преобразуем в удобный формат: время -> доступность
+
                     available_slots = get_available_slots(slots, start_time, end_time, slot_duration)
                     doctor['schedule'][date_str] = {
                         'available_slots': available_slots,
@@ -226,7 +222,6 @@ def zapis(request):
                 except:
                     doctor['schedule'][date_str] = {'available_slots': []}
             else:
-                # Если расписания нет, создаем дефолтное
                 doctor['schedule'][date_str] = {
                     'available_slots': [],
                     'start_time': '09:00',
@@ -252,3 +247,82 @@ def zapis(request):
     }
 
     return render(request, 'zapis.html', context)
+
+
+def create_appointment(request):
+    if request.method == 'POST':
+        user_data = request.session.get('user_data')
+        if not user_data:
+            return JsonResponse({'success': False, 'error': 'Не авторизован'})
+
+        user_id = user_data['user']['id']
+        doctor_id = request.POST.get('doctor_id')
+        date = request.POST.get('date')
+        slot_index = request.POST.get('slot_index')
+
+        if not all([doctor_id, date, slot_index]):
+            return JsonResponse({'success': False, 'error': 'Не все данные заполнены'})
+
+        conn = None
+        try:
+            conn = sqlite3.connect('data.db')
+            cursor = conn.cursor()
+
+            cursor.execute("""
+                SELECT id FROM patient_profiles WHERE user_id = ?
+            """, (user_id,))
+
+            patient_profile = cursor.fetchone()
+            if not patient_profile:
+                return JsonResponse({
+                    'success': False,
+                    'error': 'Профиль пациента не найден'
+                })
+
+            patient_id = patient_profile[0]
+            slot_index_int = int(slot_index)
+
+            cursor.execute("""
+                SELECT id FROM appointments 
+                WHERE doctor_id = ? AND date = ? AND slot_index = ?
+            """, (doctor_id, date, slot_index_int))
+
+            if cursor.fetchone():
+                return JsonResponse({
+                    'success': False,
+                    'error': 'Это время уже занято'
+                })
+
+            cursor.execute("""
+                INSERT INTO appointments 
+                (patient_id, doctor_id, date, slot_index, created_at)
+                VALUES (?, ?, ?, ?, datetime('now'))
+            """, (patient_id, doctor_id, date, slot_index_int))
+
+            conn.commit()
+
+
+            return JsonResponse({
+                'success': True,
+                'message': 'Запись успешно создана!'
+            })
+
+        except sqlite3.IntegrityError as e:
+            if conn:
+                conn.rollback()
+            return JsonResponse({
+                'success': False,
+                'error': 'Ошибка: это время уже занято'
+            })
+        except Exception as e:
+            if conn:
+                conn.rollback()
+            return JsonResponse({
+                'success': False,
+                'error': f'Ошибка: {str(e)}'
+            })
+        finally:
+            if conn:
+                conn.close()
+
+    return JsonResponse({'success': False, 'error': 'Неверный метод запроса'})

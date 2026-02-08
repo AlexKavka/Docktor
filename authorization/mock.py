@@ -186,9 +186,9 @@ def add_user(email, password, name, surname):
         ''', (user_id,))
 
         result = cursor.fetchone()
-        print(1)
+
         if result:
-            user_data = dict(result)
+            user_data = result
             conn.close()
             return [user_data]
 
@@ -240,7 +240,7 @@ def update_user_resources(user_data):
     updated_tables = []
 
     try:
-        # Подключаемся к базе данных
+
         conn = sqlite3.connect('data.db')
         cursor = conn.cursor()
 
@@ -288,7 +288,6 @@ def update_user_resources(user_data):
 
         except Exception as e:
             print(f"Ошибка обновления patient_profile: {e}")
-
 
         try:
 
@@ -356,7 +355,7 @@ def get_users_by_role(role):
 
 
 def get_available_slots(slots, start_time, end_time, slot_duration):
-    """Преобразует массив слотов в список доступных времен"""
+
     available = []
 
     # Разбираем время начала и конца
@@ -372,7 +371,6 @@ def get_available_slots(slots, start_time, end_time, slot_duration):
             time_str = f"{current_hour:02d}:{current_minute:02d}"
             available.append(time_str)
 
-        # Увеличиваем время на длительность слота
         current_minute += slot_duration
         if current_minute >= 60:
             current_hour += 1
@@ -384,7 +382,7 @@ def get_available_slots(slots, start_time, end_time, slot_duration):
 
 
 def create_appointment(request):
-    """Создает запись к врачу"""
+
     if request.method == 'POST':
         user_data = request.session.get('user_data')
         if not user_data:
@@ -449,9 +447,6 @@ def create_appointment(request):
 
 
 def get_slot_index(appointment_time, start_time, end_time, slot_duration):
-    """Находит индекс слота для заданного времени"""
-
-    # Конвертируем время в минуты
     def time_to_minutes(time_str):
         h, m = map(int, time_str.split(':'))
         return h * 60 + m

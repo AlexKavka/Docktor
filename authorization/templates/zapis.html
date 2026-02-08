@@ -575,34 +575,97 @@
     }
 
     function confirmBooking() {
-        const reason = document.getElementById('reason').value;
+    console.log("=== НАЧАЛО confirmBooking ===");
+    console.log("1. selectedDoctorId:", selectedDoctorId);
+    console.log("2. selectedTime:", selectedTime);
+    console.log("3. selectedSlotIndex:", selectedSlotIndex);
 
-        fetch('/authorization/create_appointment/', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-                'X-CSRFToken': getCookie('csrftoken')
-            },
-            body: new URLSearchParams({
-                'doctor_id': selectedDoctorId,
-                'date': selectedDate,
-                'time': selectedTime
-            })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                alert('Запись успешно создана!');
-                closeModal();
-                window.location.href = '/authorization/account/';
-            } else {
-                alert('Ошибка: ' + data.error);
-            }
-        })
-        .catch(error => {
-            alert('Ошибка сети: ' + error);
-        });
+    if (!selectedDoctorId || !selectedTime || !selectedSlotIndex) {
+        alert('Пожалуйста, выберите время для записи');
+        return;
     }
+
+    const selectedSlot = document.querySelector('.time-slot.selected');
+    if (!selectedSlot) {
+        alert('Время не выбрано');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('doctor_id', selectedDoctorId);
+    formData.append('date', '{{ today }}');
+    formData.append('slot_index', selectedSlotIndex);
+
+    let csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+
+    if (!csrfToken) {
+        csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]');
+        if (!csrfToken) {
+            alert('Обновите страницу.');
+            return;
+        }
+    }
+
+    formData.append('csrfmiddlewaretoken', csrfToken.value);
+
+    for (let [key, value] of formData.entries()) {
+        console.log(`${key}: ${value}`);
+    }
+
+    const confirmBtn = document.querySelector('#bookingModal button:first-child');
+    const originalText = confirmBtn.textContent;
+    confirmBtn.textContent = '⏳ Обработка...';
+    confirmBtn.disabled = true;
+
+    const url = '/authorization/create_appointment/';
+
+    fetch(url, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        console.log("Ответ от сервера:", data);
+
+        if (data.success) {
+            selectedSlot.classList.remove('selected');
+            selectedSlot.classList.add('disabled');
+            selectedSlot.disabled = true;
+            selectedSlot.textContent = selectedTime;
+
+            document.querySelectorAll('.book-button').forEach(btn => {
+                btn.style.display = 'none';
+            });
+
+            alert(data.message);
+            closeModal();
+
+            setTimeout(() => {
+                window.location.href = '/authorization/account/';
+            }, 1000);
+
+        } else {
+            console.log("Ошибка от сервера:", data.error);
+            alert(data.error);
+            confirmBtn.textContent = originalText;
+            confirmBtn.disabled = false;
+        }
+    })
+    .catch(error => {
+        console.log("Ошибка сети:", error);
+        alert('Ошибка сети: ' + error.message);
+        confirmBtn.textContent = originalText;
+        confirmBtn.disabled = false;
+    });
+}
 
     function getCookie(name) {
         let cookieValue = null;
