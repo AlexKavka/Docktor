@@ -55,6 +55,26 @@
             color: #666;
             cursor: not-allowed;
         }
+         .doctor-item {
+            background: #f9f9f9;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #4CAF50;
+        }
+        .doctor-name {
+            font-weight: bold;
+            color: #333;
+        }
+        .doctor-spec {
+            color: #666;
+            margin-top: 5px;
+        }
+        .doctor-contact {
+            margin-top: 5px;
+            color: #777;
+            font-size: 14px;
+        }
         .btn {
             width: 100%;
             padding: 14px;
@@ -69,7 +89,7 @@
             background: #e74c3c;
             color: white;
         }
-        .btn-back {
+        .btn-update {
             background: #f5f5f5;
             color: #333;
             border: 2px solid #ddd;
@@ -83,49 +103,120 @@
 </head>
 <body>
     <div class="account-container">
-        <h1>Аккаунт</h1>
+        <form method="POST" action="/authorization/account/update/">
+            {% csrf_token %}
+            <h1>Аккаунт</h1>
 
-        <div class="form-group">
+            <div class="form-group">
             <label>Email:</label>
             <div class="field">{{ user.email|default:"Не указан" }}</div>
-        </div>
-
-        <div class="form-group">
-            <label>Имя:</label>
-            <div class="field">{{ user.name|default:"Не указано" }}</div>
-        </div>
-
-        <div class="form-group">
-            <label>Роль:</label>
-            <div class="field">{{ user.role|default:"Не указана" }}</div>
-        </div>
-
-        <div class="form-group">
-            <label>Ресурсы:</label>
-            <div class="resources">
-                {% if user.resources %}
-                    {% for resource in user.resources %}
-                        <span class="resource">{{ resource }}</span>
-                    {% endfor %}
-                {% else %}
-                    <span style="color: #666;">Нет доступных ресурсов</span>
-                {% endif %}
             </div>
-        </div>
 
-        <div class="form-group">
-            <label>ID пользователя:</label>
-             <div class="field">{{ user.id }}</div>
-        </div>
+            <h1>Профиль</h1>
+
+            <div class="form-group">
+            <label>Имя:</label>
+            <input type="text" name="first_name" value="{{ patient_profile.first_name|default:'' }}" class="input-field" placeholder="Не указано">
+            </div>
+
+            <div class="form-group">
+            <label>Фамилия:</label>
+            <input type="text" name="last_name" value="{{ patient_profile.last_name|default:'' }}" class="input-field" placeholder="Не указано">
+            </div>
+
+            <div class="form-group">
+            <label>Отчество:</label>
+            <input type="text" name="middle_name" value="{{ patient_profile.middle_name|default:'' }}" class="input-field" placeholder="Не указано">
+            </div>
+
+            <div class="form-group">
+            <label>День рождения:</label>
+            <input type="date" name="birth_date" value="{{ patient_profile.birth_date|default:'' }}" class="input-field" placeholder="Не указано">
+            </div>
+
+            <div class="form-group">
+            <label>Пол:</label>
+            <select name="gender" class="input-field">
+                    <option value="other">Выберите пол</option>
+                    <option value="male" {% if patient_profile.gender == 'male' %}selected{% endif %}>Мужчина</option>
+                    <option value="female" {% if patient_profile.gender == 'female' %}selected{% endif %}>Женщина</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+            <label>Телефон:</label>
+            <input type="number" name="phone" value="{{ patient_profile.phone|default:'' }}" class="input-field" placeholder="Не указано">
+            </div>
+
+            <div class="form-group">
+            <label>Адрес:</label>
+            <input type="text" name="address" value="{{ patient_profile.address|default:'' }}" class="input-field" placeholder="Не указано">
+            </div>
+
+            <h1>Медицинская информация</h1>
+
+            <div class="form-group">
+                <label>Группа крови:</label>
+                <select name="blood_type" class="input-field">
+                    <option value="unknown">Выберите группу</option>
+                    <option value="A+" {% if patient_health.blood_type == 'A+' %}selected{% endif %}>A+</option>
+                    <option value="A-" {% if patient_health.blood_type == 'A-' %}selected{% endif %}>A-</option>
+                    <option value="B+" {% if patient_health.blood_type == 'B+' %}selected{% endif %}>B+</option>
+                    <option value="B-" {% if patient_health.blood_type == 'B-' %}selected{% endif %}>B-</option>
+                    <option value="AB+" {% if patient_health.blood_type == 'AB+' %}selected{% endif %}>AB+</option>
+                    <option value="AB-" {% if patient_health.blood_type == 'AB-' %}selected{% endif %}>AB-</option>
+                    <option value="O+" {% if patient_health.blood_type == 'O+' %}selected{% endif %}>O+</option>
+                    <option value="O-" {% if patient_health.blood_type == 'O-' %}selected{% endif %}>O-</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Рост (см):</label>
+                <input type="number" name="height_cm" value="{{ patient_health.height_cm|default:'' }}" class="input-field" placeholder="Писать здесь">
+            </div>
+
+            <div class="form-group">
+                <label>Вес (кг):</label>
+                <input type="number" step="0.1" name="weight_kg" value="{{ patient_health.weight_kg|default:'' }}" class="input-field" placeholder="Писать здесь">
+            </div>
+
+            <div class="form-group">
+                <label>Медицинские детали:</label>
+                <input type="text" name="medications_details" value="{{ patient_health.medications_details|default:'' }}" class="input-field" placeholder="Писать здесь">
+            </div>
+
+            <div class="form-group">
+                <label>Статус курения:</label>
+                <select name="smoking_status" class="input-field">
+                    <option value="">Выберите статус</option>
+                    <option value="never" {% if patient_health.smoking_status == 'never' %}selected{% endif %}>Никогда не курил(а)</option>
+                    <option value="former" {% if patient_health.smoking_status == 'former' %}selected{% endif %}>Бывший курильщик</option>
+                    <option value="current" {% if patient_health.smoking_status == 'current' %}selected{% endif %}>Курю сейчас</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Употребление алкоголя:</label>
+                <select name="alcohol_use" class="input-field">
+                    <option value="null" {% if patient_health.alcohol_use == 'null' %}selected{% endif %}>Выберите статус</option>
+                    <option value="never" {% if patient_health.alcohol_use == 'never' %}selected{% endif %}>Не употребляю</option>
+                    <option value="occasional" {% if patient_health.alcohol_use == 'occasional' %}selected{% endif %}>Иногда (по праздникам)</option>
+                    <option value="regular" {% if patient_health.alcohol_use == 'regular' %}selected{% endif %}>Регулярно</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-update">Обновить</button>
+        </form>
+
+        <a href="/authorization/account/zapis/">
+            {% csrf_token %}
+            <button type="button" class="btn btn-book">Записаться к врачу</button>
+        </a>
 
         <form action="/authorization/logout/" method="post">
             {% csrf_token %}
             <button type="submit" class="btn btn-logout">Выйти</button>
         </form>
-
-        <a href="/authorization/">
-            <button type="button" class="btn btn-back">← Назад</button>
-        </a>
     </div>
 </body>
 </html>

@@ -7,6 +7,8 @@ urlpatterns = [
     path('registration/', Rform),
     path('enter/', enter),
     path('account/', account),
+    path('account/update/', update),
+    path('account/zapis/', zapis),
     path('logout/', logout),
     path('register/', register)
 ]

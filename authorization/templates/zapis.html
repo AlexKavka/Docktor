@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Запись к врачу</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #4f6df5;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin: 20px;
+            padding: 12px 25px;
+            background: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .back-button:hover {
+            background: #45a049;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .doctors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            padding: 30px;
+        }
+
+        .doctor-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .doctor-card:hover {
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-color: #4f6df5;
+        }
+
+        .doctor-card.selected {
+            border-color: #4CAF50;
+            background: #f0f9f0;
+        }
+
+        .doctor-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .doctor-info h3 {
+            font-size: 1.4em;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .specialization {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .doctor-details {
+            margin: 15px 0;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            color: #555;
+        }
+
+        .detail-item i {
+            margin-right: 10px;
+            color: #4f6df5;
+            width: 20px;
+            text-align: center;
+        }
+
+        .schedule-section {
+            margin-top: 20px;
+        }
+
+        .date-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+
+        .date-tab {
+            padding: 10px 15px;
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+            text-align: center;
+            min-width: 100px;
+        }
+
+        .date-tab:hover {
+            border-color: #4f6df5;
+        }
+
+        .date-tab.active {
+            background: #4f6df5;
+            color: white;
+            border-color: #4f6df5;
+        }
+
+        .date-tab .day-name {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-bottom: 3px;
+        }
+
+        .date-tab.active .day-name {
+            color: rgba(255,255,255,0.9);
+        }
+
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 10px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #dee2e6;
+        }
+
+        .time-slot {
+            padding: 12px 5px;
+            background: #e8f5e9;
+            border: 2px solid #4CAF50;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .time-slot:hover {
+            background: #4CAF50;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .time-slot.selected {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .time-slot.disabled {
+            background: #f5f5f5;
+            color: #999;
+            border-color: #ddd;
+            cursor: not-allowed;
+        }
+
+        .book-button {
+            width: 100%;
+            padding: 15px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+            display: none;
+        }
+
+        .book-button:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .book-button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            animation: modalAppear 0.3s;
+        }
+
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            flex: 1;
+        }
+
+        .btn-confirm {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-cancel {
+            background: #f44336;
+            color: white;
+        }
+
+        .no-slots {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .doctors-grid {
+                grid-template-columns: 1fr;
+                padding: 15px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-calendar-check"></i> Запись к врачу</h1>
+        </div>
+
+        <a href="/authorization/account/" class="back-button">
+            <i class="fas fa-arrow-left"></i> Назад в личный кабинет
+        </a>
+
+        <div class="doctors-grid" id="doctorsContainer">
+            {% for doctor in doctors %}
+            <div class="doctor-card" data-doctor-id="{{ doctor.id }}">
+                <div class="doctor-header">
+
+                    <div class="doctor-info">
+                        <h3>Доктор {{ doctor.last_name }} {{ doctor.first_name }}</h3>
+                        <span class="specialization">{{ doctor.specialization }}</span>
+                    </div>
+                </div>
+
+                <div class="doctor-details">
+                    <div class="detail-item">
+                        <i class="fas fa-door-closed"></i>
+                        <span>Кабинет: {{ doctor.room|default:"Не указан" }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-phone"></i>
+                        <span>Телефон: {{ doctor.phone|default:"Не указан" }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-envelope"></i>
+                        <span>Email: {{ doctor.email|default:"Не указан" }}</span>
+                    </div>
+                </div>
+
+                <div class="schedule-section">
+                    <h4><i class="fas fa-calendar-alt"></i> Расписание на неделю:</h4>
+
+                    <div class="date-selector">
+                        {% for date_info in formatted_dates %}
+                        <div class="date-tab {% if date_info.date == today %}active{% endif %}"
+                             data-date="{{ date_info.date }}">
+                            <div class="day-name">{{ date_info.day_name }}</div>
+                            <div>{{ date_info.display }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="time-slots" id="slots-{{ doctor.id }}">
+                        {% with schedule=doctor.schedule today_date=today %}
+                            {% if schedule.today_date.available_slots %}
+                                {% for slot in schedule.today_date.available_slots %}
+                                <div class="time-slot" data-time="{{ slot }}">{{ slot }}</div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="no-slots">Нет доступных слотов на эту дату</div>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+
+                    <button class="book-button" onclick="showBookingModal({{ doctor.id }})">
+                        <i class="fas fa-calendar-plus"></i> Записаться
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 50px;">
+                <h3>В данный момент нет доступных врачей</h3>
+                <p>Пожалуйста, попробуйте позже</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="modal" id="bookingModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2><i class="fas fa-calendar-check"></i> Подтверждение записи</h2>
+
+            <div id="bookingDetails">
+                <p><strong>Врач:</strong> <span id="modalDoctorName"></span></p>
+                <p><strong>Дата:</strong> <span id="modalDate"></span></p>
+                <p><strong>Время:</strong> <span id="modalTime"></span></p>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn btn-confirm" onclick="confirmBooking()">
+                    <i class="fas fa-check"></i> Подтвердить запись
+                </button>
+                <button class="btn btn-cancel" onclick="closeModal()">
+                    <i class="fas fa-times"></i> Отмена
+                </button>
+            </div>
+        </div>
+    </div>
+ <script>
+    let selectedDoctorId = null;
+    let selectedDate = "{{ today }}";
+    let selectedTime = null;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        updateAllTimeSlots();
+    });
+
+    document.querySelectorAll('.date-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            document.querySelectorAll('.date-tab').forEach(t => t.classList.remove('active'));
+
+            this.classList.add('active');
+
+            selectedDate = this.dataset.date;
+            updateAllTimeSlots();
+        });
+    });
+
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('time-slot') && !e.target.classList.contains('disabled')) {
+            const doctorCard = e.target.closest('.doctor-card');
+            doctorCard.querySelectorAll('.time-slot').forEach(slot => {
+                slot.classList.remove('selected');
+            });
+
+            e.target.classList.add('selected');
+            selectedTime = e.target.dataset.time;
+            selectedDoctorId = doctorCard.dataset.doctorId;
+
+            document.querySelectorAll('.book-button').forEach(btn => btn.style.display = 'none');
+            doctorCard.querySelector('.book-button').style.display = 'block';
+        }
+    });
+
+    document.querySelectorAll('.doctor-card').forEach(card => {
+        card.addEventListener('click', function(e) {
+            if (!e.target.classList.contains('time-slot') &&
+                !e.target.classList.contains('date-tab') &&
+                !e.target.closest('.date-tab')) {
+
+                document.querySelectorAll('.doctor-card').forEach(c => {
+                    c.classList.remove('selected');
+                });
+
+                this.classList.add('selected');
+                selectedDoctorId = this.dataset.doctorId;
+            }
+        });
+    });
+
+    function updateAllTimeSlots() {
+        document.querySelectorAll('.doctor-card').forEach(card => {
+            const doctorId = card.dataset.doctorId;
+            updateTimeSlots(doctorId, selectedDate);
+        });
+    }
+
+    function updateTimeSlots(doctorId, date) {
+        const slotsContainer = document.getElementById(`slots-${doctorId}`);
+        if (slotsContainer) {
+            slotsContainer.innerHTML = '';
+
+            const noSlotsMsg = document.createElement('div');
+            noSlotsMsg.className = 'no-slots';
+            noSlotsMsg.textContent = 'Загрузка слотов...';
+            slotsContainer.appendChild(noSlotsMsg);
+
+            setTimeout(() => {
+                const fakeSlots = ['09:00', '09:30', '10:00', '10:30', '11:00', '14:00', '14:30', '15:00'];
+
+                slotsContainer.innerHTML = '';
+
+                if (fakeSlots.length > 0) {
+                    fakeSlots.forEach(slot => {
+                        const slotElement = document.createElement('div');
+                        slotElement.className = 'time-slot';
+                        slotElement.dataset.time = slot;
+                        slotElement.textContent = slot;
+                        slotsContainer.appendChild(slotElement);
+                    });
+                } else {
+                    const noSlots = document.createElement('div');
+                    noSlots.className = 'no-slots';
+                    noSlots.textContent = 'Нет доступных слотов на эту дату';
+                    slotsContainer.appendChild(noSlots);
+                }
+            }, 500);
+        }
+    }
+
+    function showBookingModal(doctorId) {
+        if (!selectedTime) {
+            alert('Пожалуйста, выберите время для записи');
+            return;
+        }
+
+        const doctorCard = document.querySelector(`[data-doctor-id="${doctorId}"]`);
+        const doctorName = doctorCard.querySelector('h3').textContent;
+        const dateTab = document.querySelector(`.date-tab[data-date="${selectedDate}"]`);
+        const dateDisplay = dateTab.textContent.trim();
+
+        document.getElementById('modalDoctorName').textContent = doctorName;
+        document.getElementById('modalDate').textContent = dateDisplay;
+        document.getElementById('modalTime').textContent = selectedTime;
+
+        document.getElementById('bookingModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('bookingModal').style.display = 'none';
+        document.getElementById('reason').value = '';
+    }
+
+    function confirmBooking() {
+        const reason = document.getElementById('reason').value;
+
+        fetch('/authorization/create_appointment/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: new URLSearchParams({
+                'doctor_id': selectedDoctorId,
+                'date': selectedDate,
+                'time': selectedTime
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Запись успешно создана!');
+                closeModal();
+                window.location.href = '/authorization/account/';
+            } else {
+                alert('Ошибка: ' + data.error);
+            }
+        })
+        .catch(error => {
+            alert('Ошибка сети: ' + error);
+        });
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    </script>
+</body>
+</html>
