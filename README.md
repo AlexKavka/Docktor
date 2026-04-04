@@ -1,5 +1,4 @@
-#Задание 4. Клиника
-## Запуск
+﻿## Запуск
 ``` Bash
 python manage.py migrate
 python manage.py runserver
